@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>坦克大战 - 双人对战</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <h1>坦克大战</h1>
+
+    <div id="gameContainer">
+      <canvas id="gameCanvas" width="1200" height="800"></canvas>
+      <div id="overlay">
+        <!-- 登录界面 -->
+        <div id="loginScreen" style="display: none">
+          <h2>玩家登录</h2>
+          <p>请输入玩家 ID 以加载存档</p>
+          <input
+            id="playerIdInput"
+            type="text"
+            placeholder="例如: player123"
+            autocomplete="off"
+          />
+          <button class="btn" id="loginBtn">进入游戏</button>
+          <p id="loginError" class="login-error"></p>
+        </div>
+
+        <!-- 主菜单（现在变为大厅入口） -->
+        <div id="menuScreen">
+          <h2>坦克大战</h2>
+          <p>选择游戏模式</p>
+          <p id="profileSummary" class="profile-summary"></p>
+          <button class="btn" onclick="startLobby()">进入大厅</button>
+          <button class="btn btn-secondary" onclick="startLocalGame()">
+            本地双人对战
+          </button>
+        </div>
+
+        <!-- 大厅界面 -->
+        <div id="lobbyScreen" style="display: none">
+          <!-- 大厅控制按钮区域 -->
+          <div id="lobbyControls">
+            <button class="btn" onclick="toggleLobbyConfig()">坦克配置</button>
+            <button class="btn btn-secondary" onclick="returnToMenu()">
+              返回菜单
+            </button>
+          </div>
+
+          <!-- 坦克配置面板 (默认隐藏) -->
+          <div id="lobbyPanel" class="hidden">
+            <h3>坦克配置</h3>
+            <div id="lobbyColorSelect">
+              <p>选择颜色</p>
+              <div class="color-options" id="lobbyColorOptions"></div>
+            </div>
+            <div id="lobbyTankSelect">
+              <p>选择坦克</p>
+              <div class="tank-options" id="lobbyTankOptions"></div>
+            </div>
+            <button class="btn btn-secondary" onclick="toggleLobbyConfig()">
+              关闭配置
+            </button>
+          </div>
+        </div>
+
+        <!-- 颜色选择（本地模式） -->
+        <div id="colorSelect" style="display: none">
+          <h2>选择颜色</h2>
+          <p class="player-turn" id="turnText">玩家1 请选择颜色</p>
+          <div class="color-options" id="colorOptions"></div>
+          <p id="colorHint">点击颜色进行选择</p>
+          <button class="btn btn-secondary" onclick="returnToMenu()">
+            返回菜单
+          </button>
+        </div>
+
+        <!-- 坦克选择（本地模式） -->
+        <div id="tankSelect" style="display: none">
+          <h2>选择坦克类型</h2>
+          <p class="player-turn" id="tankTurnText">玩家1 请选择坦克</p>
+          <div class="tank-options" id="tankOptions"></div>
+        </div>
+
+        <!-- 等待界面 -->
+        <div id="waitingScreen" style="display: none">
+          <h2 id="waitingTitle">等待对手</h2>
+          <p id="waitingMessage">等待另一位玩家加入...</p>
+        </div>
+
+        <!-- 商店界面 -->
+        <div id="shopScreen" style="display: none">
+          <h2>商店</h2>
+          <div class="shop-tabs">
+            <button
+              class="shop-tab active"
+              onclick="window.switchShopCategory('medical')"
+            >
+              💊 医疗
+            </button>
+            <button
+              class="shop-tab"
+              onclick="window.switchShopCategory('tanks')"
+            >
+              🚀 坦克
+            </button>
+          </div>
+
+          <!-- 医疗分类 -->
+          <div id="shopMedical" class="shop-category active">
+            <div class="shop-items">
+              <div class="shop-item">
+                <h3>💊 医疗包</h3>
+                <p>恢复 20% 生命值 (每局限 2 次)</p>
+                <p class="price">💰 100 金币</p>
+                <button class="btn" onclick="window.buyItem('medkit')">
+                  购买
+                </button>
+                <p class="owned">拥有: <span id="owned-medkit">0</span></p>
+              </div>
+              <div class="shop-item">
+                <h3>💉 超级医疗包</h3>
+                <p>恢复 100% 生命值 (每局限 1 次)</p>
+                <p class="price">💰 200 金币</p>
+                <button class="btn" onclick="window.buyItem('super_medkit')">
+                  购买
+                </button>
+                <p class="owned">
+                  拥有: <span id="owned-super_medkit">0</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 坦克分类 -->
+          <div id="shopTanks" class="shop-category">
+            <div class="shop-items">
+              <div class="shop-item tank-item">
+                <h3>⚡ 激光坦克</h3>
+                <p class="tank-desc">激光穿透墙壁，持续1秒</p>
+                <ul class="tank-stats">
+                  <li>伤害: 80</li>
+                  <li>生命: 90</li>
+                  <li>弹药: 1</li>
+                  <li>换弹: 5秒</li>
+                </ul>
+                <p class="price">💰 1000 金币</p>
+                <button
+                  class="btn"
+                  id="btn-buy-laser"
+                  onclick="window.buyTank('laser')"
+                >
+                  购买
+                </button>
+              </div>
+              <div class="shop-item tank-item">
+                <h3>🔥 喷火坦克</h3>
+                <p class="tank-desc">火焰持续灼烧敌人</p>
+                <ul class="tank-stats">
+                  <li>伤害: 20/0.8秒</li>
+                  <li>生命: 70</li>
+                  <li>弹药: 2</li>
+                  <li>换弹: 7秒</li>
+                </ul>
+                <p class="price">💰 500 金币</p>
+                <button
+                  class="btn"
+                  id="btn-buy-flamethrower"
+                  onclick="window.buyTank('flamethrower')"
+                >
+                  购买
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn shop-exit-btn" onclick="window.closeShop()">
+            离开商店
+          </button>
+        </div>
+
+        <!-- 游戏结束 -->
+        <div id="gameOverScreen" style="display: none">
+          <h2 id="winnerText">玩家1 获胜！</h2>
+          <button class="btn" id="restartBtn">重新开始</button>
+          <button class="btn btn-secondary" id="returnLobbyBtn">
+            返回大厅
+          </button>
+        </div>
+      </div>
+
+      <!-- 虚拟触摸控制 -->
+      <div id="touchControls" style="display: none">
+        <div id="joystickZone">
+          <div id="joystickBase">
+            <div id="joystickThumb"></div>
+          </div>
+        </div>
+        <div id="itemControls" style="display: none">
+          <button
+            id="btnMedkit"
+            class="item-btn"
+            onclick="window.useItem('medkit')"
+          >
+            💊 <span id="countMedkit">0</span>
+          </button>
+          <button
+            id="btnSuperMedkit"
+            class="item-btn"
+            onclick="window.useItem('super_medkit')"
+          >
+            💉 <span id="countSuperMedkit">0</span>
+          </button>
+        </div>
+        <div id="fireZone">
+          <button id="fireBtn">🔥</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="ui">
+      <div class="player-info player1">
+        <span id="p1Label">玩家1</span>
+        <div class="health-bar">
+          <div class="health-fill" id="health1" style="width: 100%"></div>
+        </div>
+        <span id="healthText1">100</span>
+        <div class="ammo-info" id="ammoInfo1">
+          <div class="ammo-bar" id="ammoBar1"></div>
+          <span class="ammo-text" id="ammoText1">8/8</span>
+        </div>
+      </div>
+      <div class="coins-info">
+        <span class="coins-label">金币</span>
+        <span id="coinCount">0</span>
+      </div>
+      <div class="player-info player2">
+        <span id="p2Label">玩家2</span>
+        <div class="health-bar">
+          <div class="health-fill" id="health2" style="width: 100%"></div>
+        </div>
+        <span id="healthText2">100</span>
+        <div class="ammo-info" id="ammoInfo2">
+          <div class="ammo-bar" id="ammoBar2"></div>
+          <span class="ammo-text" id="ammoText2">8/8</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls" id="controlsHint">
+      <div class="controls-grid">
+        <div class="control-box">
+          <h4>操作说明</h4>
+          <p>移动: W/A/S/D</p>
+          <p>射击: 空格键</p>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

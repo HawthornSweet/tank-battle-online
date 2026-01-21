@@ -1,0 +1,12 @@
+{
+  "name": "tank-battle",
+  "version": "1.0.0",
+  "description": "双人联机对战坦克游戏",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "ws": "^8.14.2"
+  }
+}
