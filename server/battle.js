@@ -1,5 +1,5 @@
 const WebSocket = require('ws');
-const { consumeItem } = require('./player-store');
+const { getOrCreatePlayer, addKillReward, consumeItem } = require('./player-store');
 const { GAME_WIDTH, GAME_HEIGHT, TANK_SIZE, generateObstacles } = require('./utils');
 
 const TANK_TYPE_DEFAULTS = {

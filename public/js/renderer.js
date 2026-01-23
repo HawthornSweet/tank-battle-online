@@ -35,6 +35,7 @@ export function drawObstacles(obstacles = null) {
   }
 }
 
+
 // ==================== 绘制子弹 ====================
 export function drawBullets(bullets = null) {
   const bulletList = bullets || gameState.bullets;
