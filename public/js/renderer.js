@@ -397,6 +397,9 @@ export function drawLasers(lasers = null) {
     // 激光束宽度随机微弱抖动
     const jitter = (Math.random() - 0.5) * 2;
     
+    // 设置圆形线帽
+    ctx.lineCap = 'round';
+    
     // 外发光
     ctx.strokeStyle = `rgba(0, 255, 255, ${intensity * 0.3})`;
     ctx.lineWidth = 20 + jitter;
