@@ -674,6 +674,7 @@ function drawScarecrow() {
 }
 
 // ==================== 绘制大厅坦克 ====================
+// ==================== 绘制大厅坦克 ====================
 function drawLobbyTank(player, isMe) {
   ctx.save();
   ctx.translate(player.x, player.y);
@@ -697,6 +698,12 @@ function drawLobbyTank(player, isMe) {
       break;
     case "light":
       drawLightTankBody(color, darkColor, lightColor);
+      break;
+    case "laser":
+      drawLaserTankBody(color, darkColor, lightColor);
+      break;
+    case "flamethrower":
+      drawFlamethrowerTankBody(color, darkColor);
       break;
     default:
       drawAssaultTankBody(color, darkColor);
@@ -779,6 +786,114 @@ function drawLightTankBody(color, darkColor, lightColor) {
   ctx.stroke();
 }
 
+function drawLaserTankBody(color, darkColor, lightColor) {
+  // 坦克身体 - 棱角分明的科技风格
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(-TANK_SIZE / 2, -TANK_SIZE / 4);
+  ctx.lineTo(-TANK_SIZE / 4, -TANK_SIZE / 3);
+  ctx.lineTo(TANK_SIZE / 3, -TANK_SIZE / 3);
+  ctx.lineTo(TANK_SIZE / 2, -TANK_SIZE / 5);
+  ctx.lineTo(TANK_SIZE / 2, TANK_SIZE / 5);
+  ctx.lineTo(TANK_SIZE / 3, TANK_SIZE / 3);
+  ctx.lineTo(-TANK_SIZE / 4, TANK_SIZE / 3);
+  ctx.lineTo(-TANK_SIZE / 2, TANK_SIZE / 4);
+  ctx.closePath();
+  ctx.fill();
+
+  // 履带 - 科技感
+  ctx.fillStyle = darkColor;
+  ctx.fillRect(-TANK_SIZE / 2, -TANK_SIZE / 2.2, TANK_SIZE * 0.85, TANK_SIZE / 7);
+  ctx.fillRect(-TANK_SIZE / 2, TANK_SIZE / 3.2, TANK_SIZE * 0.85, TANK_SIZE / 7);
+
+  // 能量核心炮塔
+  ctx.fillStyle = darkColor;
+  ctx.beginPath();
+  ctx.arc(0, 0, TANK_SIZE / 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // 能量核心发光效果
+  const coreGradient = ctx.createRadialGradient(0, 0, 0, 0, 0, TANK_SIZE / 4);
+  coreGradient.addColorStop(0, "#00ffff");
+  coreGradient.addColorStop(0.5, "#0088ff");
+  coreGradient.addColorStop(1, "transparent");
+  ctx.fillStyle = coreGradient;
+  ctx.beginPath();
+  ctx.arc(0, 0, TANK_SIZE / 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 激光发射管 - 细长发光
+  ctx.fillStyle = "#333";
+  ctx.fillRect(0, -TANK_SIZE / 20, TANK_SIZE * 0.7, TANK_SIZE / 10);
+  
+  // 激光管发光效果
+  ctx.strokeStyle = "#00ffff";
+  ctx.lineWidth = 2;
+  ctx.shadowColor = "#00ffff";
+  ctx.shadowBlur = 8;
+  ctx.strokeRect(0, -TANK_SIZE / 20, TANK_SIZE * 0.7, TANK_SIZE / 10);
+  ctx.shadowBlur = 0;
+
+  // 激光管尖端
+  ctx.fillStyle = "#00ffff";
+  ctx.beginPath();
+  ctx.arc(TANK_SIZE * 0.7, 0, TANK_SIZE / 12, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawFlamethrowerTankBody(color, darkColor) {
+  // 坦克身体 - 厚重方正
+  ctx.fillStyle = color;
+  ctx.fillRect(-TANK_SIZE / 2, -TANK_SIZE / 2.8, TANK_SIZE * 0.9, TANK_SIZE / 1.4);
+
+  // 履带 - 厚重
+  ctx.fillStyle = darkColor;
+  ctx.fillRect(-TANK_SIZE / 2, -TANK_SIZE / 2.2, TANK_SIZE * 0.9, TANK_SIZE / 5);
+  ctx.fillRect(-TANK_SIZE / 2, TANK_SIZE / 3.5, TANK_SIZE * 0.9, TANK_SIZE / 5);
+
+  // 燃料罐装饰 (背部)
+  ctx.fillStyle = "#8B4513";
+  ctx.beginPath();
+  ctx.ellipse(-TANK_SIZE / 3, -TANK_SIZE / 6, TANK_SIZE / 8, TANK_SIZE / 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(-TANK_SIZE / 3, TANK_SIZE / 6, TANK_SIZE / 8, TANK_SIZE / 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 炮塔 - 扁平
+  ctx.fillStyle = darkColor;
+  ctx.beginPath();
+  ctx.ellipse(TANK_SIZE / 8, 0, TANK_SIZE / 3, TANK_SIZE / 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 喷火嘴 - 宽大锥形
+  ctx.fillStyle = "#444";
+  ctx.beginPath();
+  ctx.moveTo(TANK_SIZE / 8, -TANK_SIZE / 6);
+  ctx.lineTo(TANK_SIZE * 0.7, -TANK_SIZE / 4);
+  ctx.lineTo(TANK_SIZE * 0.7, TANK_SIZE / 4);
+  ctx.lineTo(TANK_SIZE / 8, TANK_SIZE / 6);
+  ctx.closePath();
+  ctx.fill();
+
+  // 喷火嘴边缘发热效果
+  ctx.strokeStyle = "#ff4400";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(TANK_SIZE * 0.7, -TANK_SIZE / 4);
+  ctx.lineTo(TANK_SIZE * 0.7, TANK_SIZE / 4);
+  ctx.stroke();
+
+  // 喷嘴内部火焰预备光
+  const flameGlow = ctx.createRadialGradient(TANK_SIZE * 0.65, 0, 0, TANK_SIZE * 0.65, 0, TANK_SIZE / 5);
+  flameGlow.addColorStop(0, "rgba(255, 100, 0, 0.6)");
+  flameGlow.addColorStop(1, "transparent");
+  ctx.fillStyle = flameGlow;
+  ctx.beginPath();
+  ctx.arc(TANK_SIZE * 0.65, 0, TANK_SIZE / 5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 // ==================== UI 函数 ====================
 function showInviteButton(targetId) {
   // 检查冷却
@@ -798,14 +913,26 @@ function showInviteButton(targetId) {
     btn.style.transform = "translateX(-50%)";
     btn.style.zIndex = "100";
     document.body.appendChild(btn);
+    
+    // 绑定点击事件
+    btn.onclick = () => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        // 发送邀请
+        ws.send(JSON.stringify({
+          type: "inviteBattle",
+          targetOdId: targetId,
+        }));
+      }
+    };
   }
-  btn.style.display = "block";
-  btn.onclick = () => {
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify({ type: "inviteBattle", targetOdId: targetId }));
-    }
-  };
+  
+  if (btn.style.display !== "block") {
+    btn.style.display = "block";
+    btn.textContent = `邀请玩家 ${targetId} 对战`;
+  }
 }
+
+
 
 function hideInviteButton() {
   const btn = document.getElementById("inviteBtn");
