@@ -95,6 +95,9 @@ export function drawTank(player, id) {
     case "flamethrower":
       drawFlamethrowerTank(color, darkColor);
       break;
+    case "ice":
+      drawIceTank(color, darkColor, lightColor);
+      break;
     default:
       drawAssaultTank(color, darkColor);
   }
@@ -331,6 +334,90 @@ function drawFlamethrowerTank(color, darkColor) {
   ctx.fillStyle = flameGlow;
   ctx.beginPath();
   ctx.arc(TANK_SIZE * 0.65, 0, TANK_SIZE / 5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// ==================== 寒冰坦克 (冰晶风格, 发光效果) ====================
+function drawIceTank(color, darkColor, lightColor) {
+  // 坦克身体 - 六边形冰晶风格
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(-TANK_SIZE / 2, 0);
+  ctx.lineTo(-TANK_SIZE / 3, -TANK_SIZE / 3);
+  ctx.lineTo(TANK_SIZE / 4, -TANK_SIZE / 3);
+  ctx.lineTo(TANK_SIZE / 2, 0);
+  ctx.lineTo(TANK_SIZE / 4, TANK_SIZE / 3);
+  ctx.lineTo(-TANK_SIZE / 3, TANK_SIZE / 3);
+  ctx.closePath();
+  ctx.fill();
+
+  // 冰晶纹理
+  ctx.strokeStyle = lightColor;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(-TANK_SIZE / 4, -TANK_SIZE / 5);
+  ctx.lineTo(0, 0);
+  ctx.lineTo(-TANK_SIZE / 4, TANK_SIZE / 5);
+  ctx.moveTo(TANK_SIZE / 8, -TANK_SIZE / 4);
+  ctx.lineTo(0, 0);
+  ctx.lineTo(TANK_SIZE / 8, TANK_SIZE / 4);
+  ctx.stroke();
+
+  // 履带 - 带冰霜纹理
+  ctx.fillStyle = darkColor;
+  ctx.fillRect(-TANK_SIZE / 2.2, -TANK_SIZE / 2, TANK_SIZE * 0.85, TANK_SIZE / 6);
+  ctx.fillRect(-TANK_SIZE / 2.2, TANK_SIZE / 3, TANK_SIZE * 0.85, TANK_SIZE / 6);
+
+  // 冰晶炮塔
+  ctx.fillStyle = darkColor;
+  ctx.beginPath();
+  ctx.arc(0, 0, TANK_SIZE / 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // 炮塔冰晶核心发光
+  const iceGlow = ctx.createRadialGradient(0, 0, 0, 0, 0, TANK_SIZE / 4);
+  iceGlow.addColorStop(0, "#aaffff");
+  iceGlow.addColorStop(0.5, "#66ddff");
+  iceGlow.addColorStop(1, "transparent");
+  ctx.fillStyle = iceGlow;
+  ctx.beginPath();
+  ctx.arc(0, 0, TANK_SIZE / 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 冰晶炮管 - 尖锐冰锥形
+  ctx.fillStyle = "#88ccff";
+  ctx.beginPath();
+  ctx.moveTo(TANK_SIZE / 6, -TANK_SIZE / 10);
+  ctx.lineTo(TANK_SIZE * 0.75, 0);
+  ctx.lineTo(TANK_SIZE / 6, TANK_SIZE / 10);
+  ctx.closePath();
+  ctx.fill();
+
+  // 炮管冰霜边缘
+  ctx.strokeStyle = "#aaffff";
+  ctx.lineWidth = 2;
+  ctx.shadowColor = "#00ffff";
+  ctx.shadowBlur = 6;
+  ctx.beginPath();
+  ctx.moveTo(TANK_SIZE / 6, -TANK_SIZE / 10);
+  ctx.lineTo(TANK_SIZE * 0.75, 0);
+  ctx.lineTo(TANK_SIZE / 6, TANK_SIZE / 10);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // 冰晶装饰 - 小冰刺
+  ctx.fillStyle = "#bbddff";
+  ctx.beginPath();
+  ctx.moveTo(-TANK_SIZE / 2.5, -TANK_SIZE / 4);
+  ctx.lineTo(-TANK_SIZE / 1.8, -TANK_SIZE / 3);
+  ctx.lineTo(-TANK_SIZE / 2.5, -TANK_SIZE / 5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-TANK_SIZE / 2.5, TANK_SIZE / 4);
+  ctx.lineTo(-TANK_SIZE / 1.8, TANK_SIZE / 3);
+  ctx.lineTo(-TANK_SIZE / 2.5, TANK_SIZE / 5);
+  ctx.closePath();
   ctx.fill();
 }
 

@@ -135,6 +135,18 @@ function handleOnlineMessage(message) {
     case "playerHit":
       if (gameState.players[message.targetId]) {
         gameState.players[message.targetId].health = message.health;
+        
+        // 处理冰效果
+        if (message.iceEffect) {
+          const target = gameState.players[message.targetId];
+          const now = Date.now();
+          if (message.iceEffect.type === 'freeze') {
+            target.freezeUntil = now + message.iceEffect.duration;
+          } else if (message.iceEffect.type === 'slow') {
+            target.slowUntil = now + message.iceEffect.duration;
+            target.slowFactor = message.iceEffect.factor;
+          }
+        }
       }
       gameState.bullets = gameState.bullets.filter((b) => b.id !== message.bulletId);
       updateHealthUI();
@@ -219,42 +231,57 @@ function onlineUpdate() {
   // 检查换弹
   checkReload(player);
 
+  const now = Date.now();
+  
+  // 检查冰冻状态 - 冰冻时无法移动、转向、射击
+  const isFrozen = player.freezeUntil && now < player.freezeUntil;
+  
+  // 计算减速因子
+  let speedMultiplier = 1;
+  if (player.slowUntil && now < player.slowUntil) {
+    speedMultiplier = player.slowFactor || 0.5;
+  }
+
   const playerKeys = keys.p1;
   let moved = false;
   let newX = player.x;
   let newY = player.y;
 
-  // 虚拟摇杆直接方向控制（优先于键盘）
-  if (joystickState.active) {
-    // 直接设置坦克朝向为摇杆方向
-    player.angle = joystickState.angle;
-    // 按摇杆幅度移动
-    const speed = MOVE_SPEED * joystickState.magnitude;
-    newX += Math.cos(joystickState.angle) * speed;
-    newY += Math.sin(joystickState.angle) * speed;
-    moved = true;
-  } else {
-    // 键盘控制（原有逻辑）
-    // 旋转
-    if (playerKeys.left) {
-      player.angle -= ROTATION_SPEED;
+  // 如果被冰冻，跳过移动逻辑
+  if (!isFrozen) {
+    // 虚拟摇杆直接方向控制（优先于键盘）
+    if (joystickState.active) {
+      // 直接设置坦克朝向为摇杆方向
+      player.angle = joystickState.angle;
+      // 按摇杆幅度移动（考虑减速）
+      const speed = MOVE_SPEED * joystickState.magnitude * speedMultiplier;
+      newX += Math.cos(joystickState.angle) * speed;
+      newY += Math.sin(joystickState.angle) * speed;
       moved = true;
-    }
-    if (playerKeys.right) {
-      player.angle += ROTATION_SPEED;
-      moved = true;
-    }
+    } else {
+      // 键盘控制（原有逻辑）
+      // 旋转
+      if (playerKeys.left) {
+        player.angle -= ROTATION_SPEED;
+        moved = true;
+      }
+      if (playerKeys.right) {
+        player.angle += ROTATION_SPEED;
+        moved = true;
+      }
 
-    // 移动
-    if (playerKeys.up) {
-      newX += Math.cos(player.angle) * MOVE_SPEED;
-      newY += Math.sin(player.angle) * MOVE_SPEED;
-      moved = true;
-    }
-    if (playerKeys.down) {
-      newX -= Math.cos(player.angle) * MOVE_SPEED;
-      newY -= Math.sin(player.angle) * MOVE_SPEED;
-      moved = true;
+      // 移动（考虑减速）
+      const adjustedSpeed = MOVE_SPEED * speedMultiplier;
+      if (playerKeys.up) {
+        newX += Math.cos(player.angle) * adjustedSpeed;
+        newY += Math.sin(player.angle) * adjustedSpeed;
+        moved = true;
+      }
+      if (playerKeys.down) {
+        newX -= Math.cos(player.angle) * adjustedSpeed;
+        newY -= Math.sin(player.angle) * adjustedSpeed;
+        moved = true;
+      }
     }
   }
 
@@ -275,8 +302,8 @@ function onlineUpdate() {
     }));
   }
 
-  // 射击
-  if (playerKeys.shoot) {
+  // 射击（冰冻时无法射击）
+  if (playerKeys.shoot && !isFrozen) {
     shoot(player);
   }
 

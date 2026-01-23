@@ -35,6 +35,24 @@ const TANK_TYPE_DEFAULTS = {
     flameDuration: 2000,
     flameDamageInterval: 800,
   },
+  ice: {
+    id: 'ice',
+    name: '寒冰坦克',
+    description: '减速敌人，1%概率冰冻',
+    maxHealth: 80,
+    moveSpeed: 2.3,
+    rotationSpeed: 0.045,
+    bulletSpeed: 7,
+    damage: 40,
+    maxAmmo: 7,
+    reloadTime: 2200,
+    fireRate: 200,
+    special: 'ice',
+    slowDuration: 3000,
+    slowFactor: 0.5,
+    freezeChance: 0.01,
+    freezeDuration: 2000,
+  },
 };
 
 function normalizeTankType(tankType) {
@@ -259,11 +277,40 @@ function handleBattleMessage(ws, message, context) {
       targetPlayer.health -= damage;
       room.gameState.bullets = room.gameState.bullets.filter(b => b.id !== message.bulletId);
 
+      // 寒冰坦克特效处理
+      let iceEffect = null;
+      if (shooter?.tankType?.special === 'ice') {
+        const now = Date.now();
+        const freezeChance = shooter.tankType.freezeChance || 0.01;
+        const isFreeze = Math.random() < freezeChance;
+        
+        if (isFreeze) {
+          // 冰冻效果
+          iceEffect = {
+            type: 'freeze',
+            duration: shooter.tankType.freezeDuration || 2000,
+            endTime: now + (shooter.tankType.freezeDuration || 2000)
+          };
+          targetPlayer.freezeUntil = iceEffect.endTime;
+        } else {
+          // 减速效果
+          iceEffect = {
+            type: 'slow',
+            duration: shooter.tankType.slowDuration || 3000,
+            factor: shooter.tankType.slowFactor || 0.5,
+            endTime: now + (shooter.tankType.slowDuration || 3000)
+          };
+          targetPlayer.slowUntil = iceEffect.endTime;
+          targetPlayer.slowFactor = iceEffect.factor;
+        }
+      }
+
       broadcast(currentRoom, {
         type: 'playerHit',
         targetId: message.targetId,
         health: targetPlayer.health,
-        bulletId: message.bulletId
+        bulletId: message.bulletId,
+        iceEffect: iceEffect
       });
 
       if (targetPlayer.health <= 0) {

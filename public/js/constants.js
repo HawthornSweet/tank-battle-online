@@ -101,6 +101,26 @@ export const TANK_TYPES = [
     price: 500,
     purchasable: true,
   },
+  {
+    id: "ice",
+    name: "寒冰坦克",
+    description: "减速敌人，1%概率冰冻",
+    maxHealth: 80,
+    moveSpeed: 2.3,
+    rotationSpeed: 0.045,
+    bulletSpeed: 7,
+    damage: 40,
+    maxAmmo: 7,
+    reloadTime: 2200,
+    fireRate: 200,
+    special: "ice",
+    slowDuration: 3000,      // 减速持续3秒
+    slowFactor: 0.5,         // 移动速度降低50%
+    freezeChance: 0.01,      // 1%冰冻概率
+    freezeDuration: 2000,    // 冰冻持续2秒
+    price: 400,
+    purchasable: true,
+  },
 ];
 
 // ==================== 游戏常量 ====================

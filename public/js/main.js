@@ -195,26 +195,45 @@ function updateTankShopButtons() {
         flameBtn.classList.remove('owned-btn');
       }
     }
+    
+    // 寒冰坦克
+    const iceBtn = document.getElementById('btn-buy-ice');
+    if (iceBtn) {
+      if (ownedTanks.includes('ice')) {
+        iceBtn.textContent = '已拥有';
+        iceBtn.disabled = true;
+        iceBtn.classList.add('owned-btn');
+      } else {
+        iceBtn.textContent = '购买';
+        iceBtn.disabled = false;
+        iceBtn.classList.remove('owned-btn');
+      }
+    }
   });
 }
 
 // 购买坦克
 import { buyTank } from './profile.js';
 window.buyTank = async (tankId) => {
-  const prices = { laser: 1000, flamethrower: 500 };
-  const names = { laser: '激光坦克', flamethrower: '喷火坦克' };
+  const prices = { laser: 1000, flamethrower: 500, ice: 400 };
+  const names = { laser: '激光坦克', flamethrower: '喷火坦克', ice: '寒冰坦克' };
   const cost = prices[tankId];
   
-  if (!cost) return;
+  if (!cost) {
+    console.log('[DEBUG] buyTank: unknown tankId', tankId);
+    return;
+  }
   
-  if (confirm(`确定要花费 ${cost} 金币购买 ${names[tankId]} 吗？`)) {
-    const success = await buyTank(tankId, cost);
-    if (success) {
-      alert('购买成功！可在坦克配置中选择新坦克。');
-      updateTankShopButtons();
-    } else {
-      alert('购买失败：金币不足或已拥有');
-    }
+  console.log(`[DEBUG] buyTank called for ${tankId}, cost: ${cost}`);
+  
+  const success = await buyTank(tankId, cost);
+  if (success) {
+    alert(`购买成功！${names[tankId]} 已解锁。`);
+    updateTankShopButtons();
+    // 刷新坦克选择面板
+    initLobbyUI(null);
+  } else {
+    alert('购买失败：金币不足或已拥有');
   }
 };
 
