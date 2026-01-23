@@ -389,10 +389,10 @@ export function drawLasers(lasers = null) {
     const startX = laser.x + Math.cos(laser.angle) * startOffset;
     const startY = laser.y + Math.sin(laser.angle) * startOffset;
     
-    // 计算激光终点 (到边界的距离)
-    const maxDist = Math.max(GAME_WIDTH, GAME_HEIGHT) * 1.5;
-    const endX = startX + Math.cos(laser.angle) * maxDist;
-    const endY = startY + Math.sin(laser.angle) * maxDist;
+    // 计算激光终点 (使用激光射程，默认600)
+    const laserRange = laser.range || 600;
+    const endX = startX + Math.cos(laser.angle) * laserRange;
+    const endY = startY + Math.sin(laser.angle) * laserRange;
     
     // 激光束宽度随机微弱抖动
     const jitter = (Math.random() - 0.5) * 2;

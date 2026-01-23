@@ -413,8 +413,11 @@ function updateLasers() {
       // 投影长度（激光方向上的距离）
       const projection = px * dx + py * dy;
       
-      // 只有在激光前方才算命中
-      if (projection > 0) {
+      // 获取激光射程（默认600）
+      const laserRange = laser.range || 600;
+      
+      // 只有在激光前方且在射程内才算命中
+      if (projection > 0 && projection < laserRange) {
         // 到激光线的垂直距离
         const perpDist = Math.abs(px * dy - py * dx);
         

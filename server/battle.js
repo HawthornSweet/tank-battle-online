@@ -6,17 +6,18 @@ const TANK_TYPE_DEFAULTS = {
   laser: {
     id: 'laser',
     name: '激光坦克',
-    description: '穿透一切障碍',
+    description: '穿透一切障碍(有距离)',
     maxHealth: 90,
     moveSpeed: 2.0,
     rotationSpeed: 0.04,
     bulletSpeed: 0,
-    damage: 80,
-    maxAmmo: 1,
-    reloadTime: 5000,
+    damage: 55.5,
+    maxAmmo: 5,
+    reloadTime: 2500,
     fireRate: 1000,
     special: 'laser',
     laserDuration: 1000,
+    laserRange: 600,
   },
   flamethrower: {
     id: 'flamethrower',
@@ -136,7 +137,8 @@ function handleBattleMessage(ws, message, context) {
            angle: player.angle,
            startTime: now,
            duration: player.tankType?.laserDuration || 1000,
-           damage: player.tankType?.damage || 80,
+           damage: player.tankType?.damage || 55.5,
+           range: player.tankType?.laserRange || 600,
            hasHit: {}
          };
          
