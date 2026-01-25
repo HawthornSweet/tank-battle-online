@@ -11,7 +11,6 @@
 ## 入口文件
 - 服务端：`server/index.js`（由 `npm start` 启动）。
 - 客户端：`public/index.html` -> `public/js/main.js`。
-- 旧版服务端：`server.js`（`npm start` 不使用此文件；除非特别要求，否则避免修改）。
 
 ## 常用命令
 - 安装依赖：`npm install`
