@@ -406,8 +406,8 @@ function handleBattleMessage(ws, message, context) {
       room.gameState.gameStarted = true;
 
       const startPositions = {
-        1: { x: 100, y: GAME_HEIGHT / 2, angle: 0, color: '#4CAF50' },
-        2: { x: GAME_WIDTH - 100, y: GAME_HEIGHT / 2, angle: Math.PI, color: '#2196F3' }
+        1: { x: 200, y: GAME_HEIGHT / 2, angle: 0, color: '#4CAF50' },
+        2: { x: 1400, y: GAME_HEIGHT / 2, angle: Math.PI, color: '#2196F3' }
       };
 
       room.players.forEach((player, id) => {
@@ -453,8 +453,8 @@ function handleJoin(ws, context) {
   const playerId = room.players.size === 0 ? 1 : 2;
 
   const startPositions = {
-    1: { x: 100, y: GAME_HEIGHT / 2, angle: 0, color: '#4CAF50' },
-    2: { x: GAME_WIDTH - 100, y: GAME_HEIGHT / 2, angle: Math.PI, color: '#2196F3' }
+    1: { x: GAME_WIDTH / 2 - 600, y: GAME_HEIGHT / 2, angle: 0, color: '#4CAF50' },
+    2: { x: GAME_WIDTH / 2 + 600, y: GAME_HEIGHT / 2, angle: Math.PI, color: '#2196F3' }
   };
 
   room.players.set(playerId, { ws, id: playerId });
@@ -523,7 +523,7 @@ function createBattleFromLobby(player1Data, player2Data) {
   const p2MaxHealth = p2TankType?.maxHealth || 100;
 
   gameState.players[1] = {
-    x: 100,
+    x: 200,
     y: GAME_HEIGHT / 2,
     angle: 0,
     color: player1Data.color,
@@ -537,7 +537,7 @@ function createBattleFromLobby(player1Data, player2Data) {
   };
 
   gameState.players[2] = {
-    x: GAME_WIDTH - 100,
+    x: 1400,
     y: GAME_HEIGHT / 2,
     angle: Math.PI,
     color: player2Data.color,

@@ -124,8 +124,18 @@ export const TANK_TYPES = [
 ];
 
 // ==================== 游戏常量 ====================
-export const GAME_WIDTH = 1200;
-export const GAME_HEIGHT = 800;
+// ==================== 游戏常量 ====================
+export let GAME_WIDTH = window.innerWidth;
+export let GAME_HEIGHT = window.innerHeight;
+
+export function updateGameDimensions(width, height) {
+  GAME_WIDTH = width;
+  GAME_HEIGHT = height;
+}
+
+export const WORLD_WIDTH = 4000;
+export const WORLD_HEIGHT = 3000;
+
 export const TANK_SIZE = 40;
 export const BULLET_SIZE = 8;
 export const MOVE_SPEED = 2.5;

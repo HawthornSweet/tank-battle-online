@@ -1,4 +1,4 @@
-import { GAME_WIDTH, GAME_HEIGHT, TANK_SIZE, BULLET_SIZE, MOVE_SPEED, ROTATION_SPEED, COLORS } from './constants.js';
+import { GAME_WIDTH, GAME_HEIGHT, WORLD_WIDTH, WORLD_HEIGHT, TANK_SIZE, BULLET_SIZE, MOVE_SPEED, ROTATION_SPEED, COLORS } from './constants.js';
 import {
   gameState,
   keys,
@@ -23,6 +23,10 @@ export function startOnlineGame() {
 }
 
 // ==================== 从大厅初始化对战 ====================
+/**
+ * @param {WebSocket} socket 
+ * @param {any} startMessage 
+ */
 export function initBattleFromLobby(socket, startMessage) {
   setGameMode("online");
   setWebSocket(socket);
@@ -56,6 +60,9 @@ function connectOnline() {
   };
 }
 
+/**
+ * @param {WebSocket} socket 
+ */
 function setupSocket(socket) {
   socket.onmessage = (event) => {
     const message = JSON.parse(event.data);
@@ -69,6 +76,9 @@ function setupSocket(socket) {
 }
 
 // ==================== 处理服务器消息 ====================
+/**
+ * @param {any} message 
+ */
 function handleOnlineMessage(message) {
   switch (message.type) {
     case "joined":
@@ -285,8 +295,8 @@ function onlineUpdate() {
     }
   }
 
-  newX = Math.max(TANK_SIZE / 2, Math.min(GAME_WIDTH - TANK_SIZE / 2, newX));
-  newY = Math.max(TANK_SIZE / 2, Math.min(GAME_HEIGHT - TANK_SIZE / 2, newY));
+  newX = Math.max(TANK_SIZE / 2, Math.min(WORLD_WIDTH - TANK_SIZE / 2, newX));
+  newY = Math.max(TANK_SIZE / 2, Math.min(WORLD_HEIGHT - TANK_SIZE / 2, newY));
 
   if (!checkObstacleCollision(newX, newY) && !checkTankCollision(newX, newY, myPlayerId)) {
     player.x = newX;
@@ -372,7 +382,7 @@ function updateOnlineBullets() {
     bullet.x += Math.cos(bullet.angle) * bullet.speed;
     bullet.y += Math.sin(bullet.angle) * bullet.speed;
 
-    if (bullet.x < 0 || bullet.x > GAME_WIDTH || bullet.y < 0 || bullet.y > GAME_HEIGHT) {
+    if (bullet.x < 0 || bullet.x > WORLD_WIDTH || bullet.y < 0 || bullet.y > WORLD_HEIGHT) {
       gameState.bullets.splice(i, 1);
       continue;
     }
@@ -567,7 +577,7 @@ function updateItemUI() {
 }
 
 function updateItemButton(btnId, countId, inventoryCount, usageCount, limit) {
-  const btn = document.getElementById(btnId);
+  const btn = /** @type {HTMLButtonElement} */ (document.getElementById(btnId));
   const countEl = document.getElementById(countId);
   if (!btn || !countEl) return;
   

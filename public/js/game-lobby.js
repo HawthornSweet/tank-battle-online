@@ -1,4 +1,4 @@
-import { TANK_SIZE, COLORS, TANK_TYPES, GAME_WIDTH, GAME_HEIGHT } from './constants.js';
+import { TANK_SIZE, COLORS, TANK_TYPES, GAME_WIDTH, GAME_HEIGHT, WORLD_WIDTH, WORLD_HEIGHT, BULLET_SIZE } from './constants.js';
 import {
   gameState,
   keys,
@@ -18,17 +18,16 @@ import { updateProfile } from './profile.js';
 import { getPlayerProfile } from './profile.js';
 import { joystickState, showVirtualControls, hideVirtualControls } from './virtual-joystick.js';
 
-// ==================== 大厅常量（使用与单机模式相同尺寸） ====================
-const LOBBY_WIDTH = GAME_WIDTH;
-const LOBBY_HEIGHT = GAME_HEIGHT;
+// ==================== 大厅常量 ====================
+// GAME_WIDTH/HEIGHT deprecated, use GAME_WIDTH/HEIGHT directly
 const COLLISION_DISTANCE = TANK_SIZE * 1.2;
 const SCARECROW_SIZE = TANK_SIZE * 0.9;
 const SCARECROW_HIT_FLASH_MS = 220;
 
 function createScarecrow(state = {}) {
   return {
-    x: LOBBY_WIDTH / 2,
-    y: LOBBY_HEIGHT / 2,
+    x: GAME_WIDTH / 2,
+    y: GAME_HEIGHT / 2,
     vx: 0,
     vy: 0,
     size: SCARECROW_SIZE,
@@ -64,7 +63,7 @@ function createLobbyState() {
     bullets: [],
     myOdId: null,
     myPlayer: null,
-    lobbySize: { width: LOBBY_WIDTH, height: LOBBY_HEIGHT },
+    lobbySize: { width: GAME_WIDTH, height: GAME_HEIGHT },
     scarecrow: null,
   };
 }
@@ -91,8 +90,8 @@ export function startLobby() {
   ctx = canvas.getContext("2d");
   
   // 调整画布大小
-  canvas.width = LOBBY_WIDTH;
-  canvas.height = LOBBY_HEIGHT;
+  canvas.width = GAME_WIDTH;
+  canvas.height = GAME_HEIGHT;
   
   showScreen("lobby");
   showVirtualControls();
@@ -160,8 +159,8 @@ function handleLobbyMessage(message) {
       };
       lobbyState.players[message.odId] = lobbyState.myPlayer;
       showScreen("lobby");
-      canvas.width = LOBBY_WIDTH;
-      canvas.height = LOBBY_HEIGHT;
+      canvas.width = GAME_WIDTH;
+      canvas.height = GAME_HEIGHT;
       lobbyGameLoop();
       break;
 
@@ -310,8 +309,8 @@ function lobbyUpdate() {
   }
 
   // 边界检查
-  newX = Math.max(TANK_SIZE / 2, Math.min(LOBBY_WIDTH - TANK_SIZE / 2, newX));
-  newY = Math.max(TANK_SIZE / 2, Math.min(LOBBY_HEIGHT - TANK_SIZE / 2, newY));
+  newX = Math.max(TANK_SIZE / 2, Math.min(WORLD_WIDTH - TANK_SIZE / 2, newX));
+  newY = Math.max(TANK_SIZE / 2, Math.min(WORLD_HEIGHT - TANK_SIZE / 2, newY));
 
   player.x = newX;
   player.y = newY;
@@ -385,9 +384,9 @@ function updateScarecrow() {
 
   const padding = scarecrow.size;
   const minX = padding;
-  const maxX = LOBBY_WIDTH - padding;
+  const maxX = WORLD_WIDTH - padding;
   const minY = padding;
-  const maxY = LOBBY_HEIGHT - padding;
+  const maxY = WORLD_HEIGHT - padding;
 
   if (scarecrow.x <= minX || scarecrow.x >= maxX) {
     scarecrow.vx *= -1;
@@ -423,8 +422,8 @@ function updateLobbyBullets() {
       }
     }
 
-    if (shouldRemove || bullet.x < 0 || bullet.x > LOBBY_WIDTH ||
-        bullet.y < 0 || bullet.y > LOBBY_HEIGHT) {
+    if (shouldRemove || bullet.x < 0 || bullet.x > WORLD_WIDTH ||
+        bullet.y < 0 || bullet.y > WORLD_HEIGHT) {
       lobbyState.bullets.splice(i, 1);
     }
   }
@@ -434,41 +433,40 @@ function updateLobbyBullets() {
 function lobbyDraw() {
   if (!ctx) return;
 
-  // 背景（与单机模式相同亮度）
-  ctx.fillStyle = "#2d2d44";
-  ctx.fillRect(0, 0, LOBBY_WIDTH, LOBBY_HEIGHT);
-
-  // 网格（与单机模式相同亮度）
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
-  ctx.lineWidth = 1;
-  for (let x = 0; x < LOBBY_WIDTH; x += 50) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, LOBBY_HEIGHT);
-    ctx.stroke();
-  }
-  for (let y = 0; y < LOBBY_HEIGHT; y += 50) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(LOBBY_WIDTH, y);
-    ctx.stroke();
+  // 计算大厅相机
+  let camX = 0;
+  let camY = 0;
+  
+  if (lobbyState.myPlayer) {
+    camX = lobbyState.myPlayer.x - GAME_WIDTH / 2;
+    camY = lobbyState.myPlayer.y - GAME_HEIGHT / 2;
+    
+    camX = Math.max(0, Math.min(camX, WORLD_WIDTH - GAME_WIDTH));
+    camY = Math.max(0, Math.min(camY, WORLD_HEIGHT - GAME_HEIGHT));
   }
 
-  // 大厅标题
+  ctx.save();
+  ctx.translate(-camX, -camY);
+
+  // 背景
+  drawBackground(WORLD_WIDTH, WORLD_HEIGHT);
+  
+  // 大厅标题 (现在绘制在世界坐标中，或者应该放在UI层？放在世界中心吧)
   ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
-  ctx.font = "bold 48px Arial";
+  ctx.font = "bold 96px Arial"; 
   ctx.textAlign = "center";
-  ctx.fillText("大 厅", LOBBY_WIDTH / 2, 60);
+  ctx.fillText("大 厅", WORLD_WIDTH / 2, WORLD_HEIGHT / 2);
 
   // 练习稻草人
   drawScarecrow();
   
-  // 商人 (绘制在稻草人之后，玩家之前)
+  // 商人
   drawMerchant();
 
   // 子弹
   for (const bullet of lobbyState.bullets) {
     ctx.save();
+    // 子弹坐标已经是世界坐标，直接绘制
     ctx.translate(bullet.x, bullet.y);
     ctx.fillStyle = "rgba(255, 200, 50, 0.6)";
     ctx.beginPath();
@@ -477,11 +475,13 @@ function lobbyDraw() {
     ctx.restore();
   }
   
-  // ... (玩家绘制)
+  // 玩家绘制
   for (const id in lobbyState.players) {
     const player = lobbyState.players[id];
     drawLobbyTank(player, parseInt(id) === lobbyState.myOdId);
   }
+  
+  ctx.restore(); // 恢复相机平移，开始绘制UI
 
   // 玩家数量
   const playerCount = Object.keys(lobbyState.players).length;
@@ -491,17 +491,7 @@ function lobbyDraw() {
   ctx.fillText(`在线玩家: ${playerCount}`, 20, 30);
 
   // 显示大厅数据 (左上角)
-  if (window.getPlayerProfile) {
-    // 动态import防止循环依赖初始化问题，或者直接用 window 挂载的
-    // 由于我们在 main.js 也没挂载 getPlayerProfile，最好是import
-    // 但是这里是 draw loop，import() 可能会太慢闪烁
-    // 最好在文件头部 import { getPlayerProfile } from './profile.js';
-    // 但 renderer/lobby 可能是 circular dep.
-    // 让我们尝试从 profile.js 导入
-  }
-  
-  // 简易版：假设 profile已导入
-  const profile = getPlayerProfile();
+  const profile = getPlayerProfile ? getPlayerProfile() : null;
   if (profile) {
     const startY = 60;
     const lineHeight = 25;
@@ -511,19 +501,20 @@ function lobbyDraw() {
     
     ctx.fillStyle = "#fff";
     ctx.fillText(`击杀: ${profile.kills || 0}`, 20, startY + lineHeight);
-    
-    ctx.fillStyle = "#4CAF50";
-    ctx.fillText(`医疗包: ${profile.inventory?.medkit || 0}`, 20, startY + lineHeight * 2);
-    
-    ctx.fillStyle = "#2196F3";
-    ctx.fillText(`超级医疗包: ${profile.inventory?.super_medkit || 0}`, 20, startY + lineHeight * 3);
+        
+        ctx.fillStyle = "#4CAF50";
+        ctx.fillText(`医疗包: ${profile.inventory?.medkit || 0}`, 20, startY + lineHeight * 2);
+        
+        ctx.fillStyle = "#2196F3";
+        ctx.fillText(`超级医疗包: ${profile.inventory?.super_medkit || 0}`, 20, startY + lineHeight * 3);
+      }
   }
 }
 
 // ==================== 商人相关 ====================
 const MERCHANT = {
-  x: LOBBY_WIDTH / 2,
-  y: LOBBY_HEIGHT / 2 - 100, // 稍微偏上，避开出生点
+  x: WORLD_WIDTH / 2,
+  y: WORLD_HEIGHT / 2 - 100, // 稍微偏上，避开出生点
   size: 50,
   color: '#FFD700', // 金色
   interactionRadius: 60
@@ -1130,8 +1121,8 @@ function handleBattleStart(message) {
   setGameMode("online");
   
   // 恢复画布大小
-  canvas.width = 1200;
-  canvas.height = 800;
+  canvas.width = GAME_WIDTH;
+  canvas.height = GAME_HEIGHT;
   
   // 导入并启动对战
   import('./game-online.js').then(module => {

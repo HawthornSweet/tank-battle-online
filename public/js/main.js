@@ -1,4 +1,4 @@
-import { GAME_WIDTH, GAME_HEIGHT } from './constants.js';
+import { GAME_WIDTH, GAME_HEIGHT, updateGameDimensions } from './constants.js';
 import { initCanvas, gameMode, ctx } from './state.js';
 import { setupInputHandlers } from './input.js';
 import { cacheElements, showScreen, getElements, initLobbyUI, setLobbyDefaults as setLobbyUIDefaults } from './ui.js';
@@ -9,10 +9,37 @@ import { startLobby, stopLobbyLoop, leaveLobby, setLobbyDefaults as setLobbyGame
 import { loginPlayer, spendCoins } from './profile.js';
 import { initVirtualControls } from './virtual-joystick.js';
 
+// ==================== 屏幕尺寸更新 ====================
+function updateCanvasSize() {
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  
+  // 更新全局常量
+  updateGameDimensions(width, height);
+  
+  // 更新 Canvas 尺寸
+  const canvas = document.getElementById("gameCanvas");
+  if (canvas) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  
+  // 如果在菜单界面，重绘背景
+  if (!gameMode) {
+    drawBackground(width, height);
+  }
+}
+
+// 监听窗口调整
+window.addEventListener('resize', updateCanvasSize);
+
 // ==================== 初始化 ====================
 export function init() {
   // 初始化Canvas
   initCanvas();
+  
+  // 初始化尺寸
+  updateCanvasSize();
   
   // 缓存DOM元素
   cacheElements();

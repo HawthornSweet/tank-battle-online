@@ -129,8 +129,8 @@ function handleLobbyMessage(ws, message, context) {
     case 'joinLobby': {
       startScarecrowLoop();
       const odId = generatePlayerId();
-      const spawnX = 100 + Math.random() * (LOBBY_WIDTH - 200);
-      const spawnY = 100 + Math.random() * (LOBBY_HEIGHT - 200);
+      const spawnX = 100 + Math.random() * (800 - 200);
+      const spawnY = 100 + Math.random() * (600 - 200);
 
       const playerData = {
         ws,

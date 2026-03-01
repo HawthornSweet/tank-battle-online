@@ -1,26 +1,74 @@
-import { GAME_WIDTH, GAME_HEIGHT, TANK_SIZE, BULLET_SIZE } from './constants.js';
-import { gameState, ctx } from './state.js';
+import { GAME_WIDTH, GAME_HEIGHT, WORLD_WIDTH, WORLD_HEIGHT, TANK_SIZE, BULLET_SIZE } from './constants.js';
+import { gameState, ctx, myPlayerId, gameMode } from './state.js';
 
 // ==================== 绘制背景 ====================
 export function drawBackground(width = GAME_WIDTH, height = GAME_HEIGHT) {
   ctx.fillStyle = "#2d2d44";
+  // 如果有相机平移，这里的 (0,0) 是世界坐标原点
   ctx.fillRect(0, 0, width, height);
 
   // 绘制网格
   ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
   ctx.lineWidth = 1;
-  for (let x = 0; x < width; x += 50) {
-    ctx.beginPath();
+  
+  ctx.beginPath();
+  for (let x = 0; x <= width; x += 50) {
     ctx.moveTo(x, 0);
     ctx.lineTo(x, height);
-    ctx.stroke();
   }
-  for (let y = 0; y < height; y += 50) {
-    ctx.beginPath();
+  for (let y = 0; y <= height; y += 50) {
     ctx.moveTo(0, y);
     ctx.lineTo(width, y);
-    ctx.stroke();
   }
+  ctx.stroke();
+  
+  // 绘制世界边界
+  ctx.strokeStyle = "rgba(255, 0, 0, 0.5)";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(0, 0, width, height);
+}
+//... (skip middle parts, they are fine)
+
+// ==================== 完整绘制帧 ====================
+export function draw() {
+  const { x: camX, y: camY } = getCameraOffset();
+  
+  // 确定当前使用的世界尺寸
+  const currentWorldWidth = (gameMode === 'local') ? GAME_WIDTH : WORLD_WIDTH;
+  const currentWorldHeight = (gameMode === 'local') ? GAME_HEIGHT : WORLD_HEIGHT;
+
+  ctx.save();
+  ctx.translate(-camX, -camY);
+
+  drawBackground(currentWorldWidth, currentWorldHeight);
+  drawObstacles();
+  drawBullets();
+  drawLasers();
+  drawFlames();
+  drawPlayers();
+  
+  ctx.restore();
+}
+
+// ==================== 相机逻辑 ====================
+export function getCameraOffset() {
+  let camX = 0;
+  let camY = 0;
+  
+  const currentWorldWidth = (gameMode === 'local') ? GAME_WIDTH : WORLD_WIDTH;
+  const currentWorldHeight = (gameMode === 'local') ? GAME_HEIGHT : WORLD_HEIGHT;
+
+  if (gameMode !== 'local' && myPlayerId && gameState.players[myPlayerId]) {
+    const player = gameState.players[myPlayerId];
+    // 让玩家位于屏幕中心
+    camX = player.x - GAME_WIDTH / 2;
+    camY = player.y - GAME_HEIGHT / 2;
+    
+    // 限制相机不超出世界边界
+    camX = Math.max(0, Math.min(camX, currentWorldWidth - GAME_WIDTH));
+    camY = Math.max(0, Math.min(camY, currentWorldHeight - GAME_HEIGHT));
+  }
+  return { x: camX, y: camY };
 }
 
 // ==================== 绘制障碍物 ====================
@@ -588,11 +636,4 @@ export function drawFlames(flames = null) {
 }
 
 // ==================== 完整绘制帧 ====================
-export function draw() {
-  drawBackground();
-  drawObstacles();
-  drawBullets();
-  drawLasers();
-  drawFlames();
-  drawPlayers();
-}
+

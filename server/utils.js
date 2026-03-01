@@ -1,6 +1,6 @@
 // ==================== 游戏常量 ====================
-const GAME_WIDTH = 1200;
-const GAME_HEIGHT = 800;
+const GAME_WIDTH = 4000;
+const GAME_HEIGHT = 3000;
 const TANK_SIZE = 40;
 
 // ==================== 生成随机障碍物 ====================
